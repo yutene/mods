@@ -1,0 +1,211 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --bg: #0c1018;
+  --surface: #141b27;
+  --border: #273142;
+  --txt: #f2f6fc;
+  --dim: #a1afc4;
+  --a: #57e7bd;
+  --alt: #1d2938;
+  --mint: #0e3230;
+  --art: #112e36;
+}
+:root.light {
+  color-scheme: light;
+  --bg: #f3f6fa;
+  --surface: white;
+  --border: #d9e2ea;
+  --txt: #101e2b;
+  --dim: #4d6276;
+  --a: #04765d;
+  --alt: #edf4f6;
+  --mint: #d6f9ec;
+  --art: #d2f3eb;
+}
+body {
+  margin: 0;
+  font:
+    16px/1.6 system-ui,
+    "Yu Gothic",
+    Meiryo,
+    sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+}
+.wrap {
+  width: min(1140px, 92%);
+  margin: auto;
+}
+.row,
+.search,
+button,
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+  flex: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 2px;
+}
+header {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+header .wrap {
+  min-height: 74px;
+}
+#logo {
+  font-weight: 800;
+  font-size: 1.4rem;
+  letter-spacing: -0.9px;
+  padding: 0;
+  gap: 0;
+}
+#logo span,
+.hero h1 > span:not([lang]) {
+  color: var(--a);
+}
+#logo svg {
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
+}
+#versions {
+  margin-left: auto;
+  gap: 8px;
+}
+#versions select,
+#theme {
+  background-color: var(--surface);
+  font-weight: 600;
+  font-size: 0.91rem;
+  padding-block: 8px;
+  border: 1px solid var(--border);
+}
+#theme {
+  padding: 9px;
+  color: var(--dim);
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 30px 0 24px;
+  background: linear-gradient(106deg, var(--surface) 25%, var(--art));
+  border-radius: 21px;
+  border: 1px solid var(--border);
+}
+.intro {
+  padding: 36px 4%;
+  position: relative;
+  max-width: 640px;
+  width: 63%;
+}
+.eyebrow {
+  font: bold 0.8rem/1.4 monospace;
+  letter-spacing: 0.17em;
+  color: var(--a);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  letter-spacing: -0.05em;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.35;
+  margin: 6px 0 22px;
+}
+
+.iso {
+  position: absolute;
+  inset: 0 0 0 48%;
+  z-index: -1;
+  pointer-events: none;
+}
+.grid {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(30deg, var(--a) 0 1px, transparent 1px 40px),
+    repeating-linear-gradient(-30deg, var(--a) 0 1px, transparent 1px 40px);
+  opacity: 0.16;
+  mask-image: linear-gradient(90deg, transparent, black);
+}
+
+a,button{color:inherit;text-decoration:none;cursor:pointer}
+button{font:inherit;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:8px 12px}
+#logo{display:flex;align-items:center}
+#logo svg,.accent,.links a:hover,footer a:hover{color:var(--a)}
+#versions{display:flex;align-items:center}
+#versions a{font-size:14px;margin-right:10px}
+#language{font-size:14px;font-weight:700}
+#theme .moon,.light #theme .sun{display:none}
+.light #theme .moon{display:block}
+.art{position:absolute;inset:0 0 0 auto;width:49%;height:100%;filter:drop-shadow(0 18px 12px #00152538)}
+.intro{padding-block:44px;width:58%}
+h1{margin-bottom:10px}
+p,.muted,footer{color:var(--dim)}
+.actions,.links{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.actions{margin-top:24px}
+.btn,.links a{display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:650;padding:11px 17px;border-radius:10px;border:1px solid var(--border);background:var(--surface)}
+.btn:hover,button:hover,.links a:hover{border-color:var(--a)}
+.primary,.links a.active{background:var(--a);color:var(--bg);border-color:var(--a)}
+.primary:hover{filter:brightness(1.08)}
+h2{font-size:21px;letter-spacing:-.03em}
+h3{font-size:18px}
+.label{display:inline-block;padding:3px 10px;background:var(--alt);border-radius:7px;font-size:13px;font-weight:600}
+.green{background:var(--mint);color:var(--a)}
+.title{margin:30px 0 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px}
+.card p,.card li{font-size:15px;margin-top:7px;line-height:1.8}
+.card .row{flex-wrap:wrap}
+.mod{display:flex;gap:22px;align-items:center}
+.mod .btn{margin-left:auto;flex:none}
+.tile{background:var(--art);width:94px;height:94px;border-radius:14px}
+.mod h3{font-size:24px}
+.mod p{margin:3px 0 10px}
+.links{margin:18px 0;gap:8px}
+.links a{font-size:14px;padding:8px 14px}
+.three,.two{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+.two{grid-template-columns:repeat(2,1fr)}
+.symbol{color:var(--a);background:var(--mint);display:inline-block;padding:11px;border-radius:12px;margin-bottom:12px}
+.sub{padding:34px 0 10px}
+.sub h1{font-size:36px}
+.space{margin-top:16px}
+.note{background:var(--mint);border-radius:10px;margin-top:16px;padding:14px;overflow-wrap:anywhere;font-size:14px}
+.note a,.textlink{text-decoration:underline;text-underline-offset:4px}
+ul,ol{margin:10px 0 0;padding-left:22px}
+li::marker{color:var(--a)}
+kbd{border:1px solid var(--border);padding:1px 7px;border-radius:5px;background:var(--bg)}
+footer{border-top:1px solid var(--border);margin-top:44px;padding:22px 0;font-size:13px}
+footer .row{justify-content:space-between;flex-wrap:wrap;margin-bottom:8px}
+html[lang=ja] [lang=en],html[lang=en] [lang=ja]{display:none}
+@media(max-width:790px){
+ .three,.two{grid-template-columns:1fr}
+ .mod{flex-wrap:wrap;gap:16px}.mod .btn{margin:0}
+ .art{width:43%}.intro{width:65%}
+}
+@media(max-width:630px){
+ #versions a{display:none}header .wrap{min-height:64px}
+ .hero{margin-top:18px}.intro{width:100%;padding:24px 20px 16px}
+ .art{position:relative;width:100%;height:168px;margin-bottom:10px}
+ .iso{inset:40% 0 0}.grid{mask-image:linear-gradient(transparent,black)}
+ .card{padding:19px}.btn{font-size:14px;padding:10px 12px}.links a{font-size:13px;padding:7px 9px}
+ .tile{width:65px;height:65px}.mod{display:grid;grid-template-columns:65px 1fr}
+ .mod>div{display:contents}.mod p,.mod .tags,.mod .btn{grid-column:1/-1;margin:0}
+ .mod .btn{justify-content:center}.mod h3{font-size:20px}.sub h1{font-size:29px}
+}
