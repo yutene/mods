@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>YutePlus · 受信トレイ | YuteMods</title><link rel="canonical" href="https://mods.yutene.net/yuteplus/issues/admin/"><link rel="stylesheet" href="../../../mods.css"><script src="../../../mods.js" defer></script><meta name="robots" content="noindex,nofollow"></head>
+<body><header><div class="wrap row"><a id="logo" href="../../../index.html"><svg aria-hidden="true" class="cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M12 2 2 7v10l10 5 10-5V7L12 2M2 7l10 5 10-5M12 12v10M2 12l10 5 10-5"/></svg>Yute<span>Mods</span></a><div id="versions"><a href="https://yutene.net/">CraftNote ↗</a><button id="language">EN</button><button id="theme" aria-label="テーマ切替 / Toggle theme"><svg aria-hidden="true" class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1"/></svg><svg aria-hidden="true" class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11"/></svg></button></div></div></header>
+<main class="wrap"><div class="sub"><div class="eyebrow">YUTEPLUS</div><h1><span lang="ja">受信トレイ</span><span lang="en">Inbox</span></h1></div><nav class="links"><a  href="../../../index.html"><span lang="ja">MOD一覧</span><span lang="en">All mods</span></a><a  href="../../../yuteplus/index.html"><span lang="ja">紹介</span><span lang="en">Overview</span></a><a  href="../../../yuteplus/download/index.html"><span lang="ja">ダウンロード</span><span lang="en">Download</span></a><a  href="../../../yuteplus/changelog/index.html"><span lang="ja">更新履歴</span><span lang="en">Changelog</span></a><a href="../../../yuteplus/license/index.html"><span lang="ja">利用規約</span><span lang="en">License</span></a><a href="../../../yuteplus/issues/index.html"><span lang="ja">不具合・要望</span><span lang="en">Issues</span></a></nav><section class="card">
+<form id="login" method="post">
+<label for="secret">管理者パスワード</label>
+<div class="row"><input type="password" autocomplete="current-password" id="secret" required maxlength="256"><button class="btn primary" id="enter" type="submit" disabled>開く</button></div>
+<div id="challenge" class="space"></div><button id="retry" type="button" hidden>再接続</button><p>管理者専用です。ログインの有効期限は1時間です。</p>
+</form>
+<div id="tools" hidden><div class="row"><strong>受信トレイ</strong><button id="refresh">更新</button><button id="exit">ログアウト</button></div></div>
+<p id="msg" role="status"></p>
+</section>
+<div id="items"></div>
+<button class="btn space" id="more" hidden>さらに読み込む</button>
+<style>
+[hidden]{display:none!important}#secret{flex:1;min-width:0;background:var(--bg);padding:12px;color:inherit;border:1px solid var(--border);font:inherit;border-radius:10px}
+#items article{margin-top:16px;overflow-wrap:anywhere}#items p{white-space:pre-wrap;color:var(--txt)}
+#items summary{cursor:pointer;font-weight:600}#items small{color:var(--dim);display:block;margin:9px 0}
+#items button:last-child{color:#df6a6a}#tools .row{flex-wrap:wrap}#refresh{margin-left:auto}
+</style>
+<script>
+(()=>{
+ const $=id=>document.getElementById(id),login=$('login'),items=$('items'),msg=$('msg'),more=$('more');
+ let key='',session=0,last=null;
+ function logout(){
+  session++;key='';last=null;items.replaceChildren();login.reset();msg.textContent='';
+  login.hidden=false;$('tools').hidden=true;more.hidden=true;clearTimeout(expiryTimer);resetChallenge()
+ }
+ async function api(query='',payload){
+  const current=session;
+  try{
+   const r=await fetch('https://reports.yutene.net/inbox'+query,{method:payload?'POST':'GET',
+    headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:payload?JSON.stringify(payload):undefined,cache:'no-store',signal:AbortSignal.timeout(15000)});
+   const data=await r.json();
+   if(current!==session)return;
+   if(r.status===401){logout();msg.textContent='ログインの有効期限が切れました。再ログインしてください。';return}
+   if(!r.ok)throw Error();
+   return data
+  }catch{if(current===session)msg.textContent='読み書きできませんでした。接続とWorker設定を確認してください。'}
+ }
+ function row(r){
+  const box=document.createElement('article');box.className='card';
+  function add(parent,tag,value){
+   const n=document.createElement(tag);n.textContent=value;parent.append(n);return n
+  }
+  const line=add(box,'div','');line.className='row';
+  const badge=add(line,'span','');
+  function paint(){
+   badge.textContent={new:'未読',read:'確認済み',done:'対応済み'}[r.status];
+   badge.className='label'+(r.status==='new'?' green':'')
+  }
+  paint();add(line,'span',r.kind==='bug'?'不具合':'機能要望').className='label';
+  add(box,'small','#'+r.id+' · '+new Date(r.created).toLocaleString('ja-JP'));
+  const fold=add(box,'details','');add(fold,'summary',r.subject);
+  add(fold,'small','環境　'+(r.version||'未記入'));add(fold,'p',r.details);
+  const actions=add(fold,'div','');actions.className='actions';
+  for(const [status,title] of Object.entries({read:'確認済みにする',done:'対応済みにする',new:'未読に戻す',delete:'削除'})){
+   const btn=add(actions,'button',title);
+   btn.onclick=async()=>{
+    if(status==='delete'&&!confirm('報告 #'+r.id+' を完全に削除しますか？'))return;
+    const buttons=actions.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
+    const ok=await api('',{id:r.id,status});
+    buttons.forEach(b=>b.disabled=false);
+    if(!ok)return;
+    if(status==='delete')box.remove();else{r.status=status;paint()}
+    msg.textContent='変更を保存しました。'
+   }
+  }
+  items.append(box)
+ }
+ async function load(append=false){
+  const running=session;
+  more.disabled=$('refresh').disabled=true;
+  msg.textContent='読み込み中…';
+  const data=await api(append?'?before='+last:'');
+  if(session!==running)return;
+  more.disabled=$('refresh').disabled=false;
+  if(!data){if(!login.hidden)key='';return}
+  login.hidden=true;$('tools').hidden=false;
+  if(!append)items.replaceChildren();
+  for(const item of data.items){row(item);last=item.id}
+  more.hidden=!data.more;msg.textContent=items.childElementCount?'新しい順に表示中。':'まだ報告はありません。'
+ }
+ let token='',widget,scriptReady,busy=false,expiryTimer;
+ const retry=$('retry'),enter=$('enter');
+ function availability(){enter.disabled=busy||!token}
+ function resetChallenge(){
+  token='';availability();
+  if(widget!==undefined)try{turnstile.reset(widget)}catch{retry.hidden=false}
+ }
+ function connectionError(){
+  token='';availability();retry.hidden=false;
+  msg.textContent='認証を準備できません。再接続を押してください。'
+ }
+ async function connect(){
+  retry.hidden=true;token='';availability();
+  msg.textContent='接続中…';
+  try{
+   const response=await fetch('https://reports.yutene.net/login',{signal:AbortSignal.timeout(10000)});
+   if(!response.ok)throw Error();
+   const {key:sitekey}=await response.json();
+   if(!window.turnstile){
+    scriptReady ||= new Promise((ok,no)=>{
+     const s=document.createElement('script');
+     s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+     s.onload=ok;s.onerror=no;document.head.append(s);
+     setTimeout(no,15000)
+    }).catch(e=>{scriptReady=null;throw e});
+    await scriptReady
+   }
+   if(widget!==undefined)turnstile.remove(widget);
+   widget=turnstile.render('#challenge',{sitekey,action:'admin_login',size:'flexible',retry:'never',
+    callback:t=>{token=t;availability();retry.hidden=true;if(msg.textContent==='接続中…')msg.textContent=''},
+    'error-callback':()=>{connectionError();return true},
+    'expired-callback':()=>resetChallenge()
+   })
+  }catch{connectionError()}
+ }
+ login.onsubmit=async e=>{
+  e.preventDefault();
+  if(!token||busy||!login.reportValidity())return;
+  busy=true;availability();retry.hidden=true;
+  const password=$('secret').value;
+  $('secret').value='';$('secret').disabled=true;
+  msg.textContent='認証中…';
+  let success=false;
+  try{
+   const r=await fetch('https://reports.yutene.net/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password,token}),cache:'no-store',signal:AbortSignal.timeout(15000)});
+   if(r.status===401){msg.textContent='パスワードが違います。';return}
+   if(r.status===429){msg.textContent='試行回数が上限に達しました。10分ほど待ってから再試行してください。';return}
+   if(r.status===403){msg.textContent='認証をやり直してください。';return}
+   if(!r.ok)throw Error();
+   const result=await r.json();
+   if(!/^[a-f0-9]{64}$/.test(result.key)||!Number.isFinite(result.expires)||result.expires<=Date.now())throw Error();
+   success=true;key=result.key;const current=++session;
+   clearTimeout(expiryTimer);
+   expiryTimer=setTimeout(()=>{if(current===session){logout();msg.textContent='有効期限が切れました。再ログインしてください。'}},result.expires-Date.now());
+   login.hidden=true;$('tools').hidden=false;await load()
+  }catch{msg.textContent='ログインできませんでした。接続とWorker設定を確認してください。'}
+  finally{
+   busy=false;$('secret').disabled=false;
+   if(!success)resetChallenge();else{token='';availability()}
+  }
+ };
+ retry.onclick=connect;
+ $('exit').onclick=()=>{
+  const previous=key;
+  logout();
+  if(previous)fetch('https://reports.yutene.net/logout',{method:'POST',headers:{Authorization:'Bearer '+previous},cache:'no-store',signal:AbortSignal.timeout(10000)}).catch(()=>{})
+ };
+ $('refresh').onclick=()=>load();more.onclick=()=>load(true);
+ window.addEventListener('pagehide',()=>{session++;key='';items.replaceChildren();login.reset()});
+ window.addEventListener('pageshow',e=>{if(e.persisted)logout()});
+ connect()
+})();
+</script>
+</main>
+<div class="wrap"><footer><div class="row"><strong>YuteMods · yute</strong><a href="https://yutene.net/">CraftNote ↗</a></div><span lang="ja">Minecraft 非公式のファンサイトです。Mojang および Microsoft とは関係ありません。</span><span lang="en">Unofficial Minecraft fan site. Not affiliated with Mojang or Microsoft.</span></footer></div></body></html>
