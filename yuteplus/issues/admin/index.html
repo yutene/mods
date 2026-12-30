@@ -16,7 +16,7 @@
 [hidden]{display:none!important}#secret{flex:1;min-width:0;background:var(--bg);padding:12px;color:inherit;border:1px solid var(--border);font:inherit;border-radius:10px}
 #items article{margin-top:16px;overflow-wrap:anywhere}#items p{white-space:pre-wrap;color:var(--txt)}
 #items summary{cursor:pointer;font-weight:600}#items small{color:var(--dim);display:block;margin:9px 0}
-#items button:last-child{color:#df6a6a}#tools .row{flex-wrap:wrap}#refresh{margin-left:auto}
+#items .danger{color:#df6a6a}#items .thread{border-top:1px solid var(--border);margin-top:16px;padding-top:12px}#items .message{padding:10px 14px;border:1px solid var(--border);border-radius:10px;margin:8px 0;background:var(--bg)}#items .message.admin{border-left:3px solid var(--a)}#items textarea{display:block;width:100%;min-height:96px;resize:vertical;background:var(--bg);color:var(--txt);border:1px solid var(--border);padding:12px;font:inherit;border-radius:10px;margin:10px 0}#items .actions{flex-wrap:wrap}#tools .row{flex-wrap:wrap}#refresh{margin-left:auto}
 </style>
 <script>
 (()=>{
@@ -35,6 +35,7 @@
    const data=await r.json();
    if(current!==session)return;
    if(r.status===401){logout();msg.textContent='ログインの有効期限が切れました。再ログインしてください。';return}
+   if(r.status===409){msg.textContent='返信が上限に達しました。';return}
    if(!r.ok)throw Error();
    return data
   }catch{if(current===session)msg.textContent='読み書きできませんでした。接続とWorker設定を確認してください。'}
@@ -51,12 +52,12 @@
    badge.className='label'+(r.status==='new'?' green':'')
   }
   paint();add(line,'span',r.kind==='bug'?'不具合':'機能要望').className='label';
-  add(box,'small','#'+r.id+' · '+new Date(r.created).toLocaleString('ja-JP'));
+  add(box,'small',(r.ticket||'旧報告 #'+r.id)+' · '+new Date(r.created).toLocaleString('ja-JP'));
   const fold=add(box,'details','');add(fold,'summary',r.subject);
   add(fold,'small','環境　'+(r.version||'未記入'));add(fold,'p',r.details);
   const actions=add(fold,'div','');actions.className='actions';
   for(const [status,title] of Object.entries({read:'確認済みにする',done:'対応済みにする',new:'未読に戻す',delete:'削除'})){
-   const btn=add(actions,'button',title);
+   const btn=add(actions,'button',title);if(status==='delete')btn.className='danger';
    btn.onclick=async()=>{
     if(status==='delete'&&!confirm('報告 #'+r.id+' を完全に削除しますか？'))return;
     const buttons=actions.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
@@ -67,6 +68,32 @@
     msg.textContent='変更を保存しました。'
    }
   }
+  if(r.ticket){
+   const thread=add(fold,'div','');thread.className='thread';
+   add(thread,'h3','返信履歴');const history=add(thread,'div','');const note=add(thread,'p','');
+   const field=add(thread,'textarea','');field.placeholder='投稿者への返信（1,500文字まで）';field.maxLength=1500;field.setAttribute('aria-label','投稿者への返信');
+   const toolbar=add(thread,'div','');toolbar.className='actions';
+   const send=add(toolbar,'button','返信を送信');send.className='btn primary';const reload=add(toolbar,'button','返信を更新');
+   let working=false;
+   async function fetchThread(){
+    const data=await api('?id='+r.id);if(!data||!box.isConnected)return false;
+    r.status=data.report.status;paint();history.replaceChildren();
+    if(!data.messages.length)add(history,'small','まだ返信はありません。');
+    for(const m of data.messages){const card=add(history,'div','');card.className='message '+m.author;add(card,'strong',m.author==='admin'?'管理者':'投稿者');add(card,'small',new Date(m.created).toLocaleString('ja-JP'));add(card,'p',m.body)}
+    if(data.messages.length>=100){field.disabled=send.disabled=true;note.textContent='返信が上限の100件に達しました。'}
+    return true;
+   }
+   fold.addEventListener('toggle',()=>{if(fold.open&&!working)fetchThread()});
+   reload.onclick=()=>{if(!working)fetchThread()};
+   send.onclick=async()=>{
+    if(working||!field.value.trim())return;
+    working=true;field.disabled=send.disabled=true;note.textContent='送信中…';
+    const ok=await api('',{id:r.id,message:field.value});
+    working=false;field.disabled=send.disabled=false;
+    if(!ok){note.textContent='返信を確認できません。履歴を更新してください。';return}
+    field.value='';note.textContent='投稿者への返信を保存しました。';await fetchThread();
+   };
+  }else add(fold,'small','旧形式の報告です。投稿者用の確認コードがないため返信できません。');
   items.append(box)
  }
  async function load(append=false){

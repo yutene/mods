@@ -4,13 +4,14 @@
 #guest fieldset label{display:inline-flex;align-items:center;gap:6px;margin-right:16px;cursor:pointer}
 #guest input[type=radio]{accent-color:var(--a);width:18px;height:18px}
 #guest input:not([type]),#guest textarea{display:block;background:var(--bg);border:1px solid var(--border);padding:12px;width:100%;font:inherit;color:inherit;border-radius:10px;margin-top:6px;resize:vertical}
-#guest .actions{margin:0}#guest button[hidden]{display:none}#guest button:disabled{opacity:.54;cursor:wait}#feedback{color:var(--a);margin:0}
+[hidden]{display:none!important}#receipt input{display:block;width:100%;font:inherit;font-family:monospace;margin:6px 0 15px;background:var(--bg);color:var(--txt);border:1px solid var(--border);padding:12px;border-radius:10px}#receipt .actions{flex-wrap:wrap}#guest .actions{margin:0}#guest button[hidden]{display:none}#guest button:disabled{opacity:.54;cursor:wait}#feedback{color:var(--a);margin:0}
 @media(max-width:400px){.guest{padding:13px}}
 </style></head>
 <body><header><div class="wrap row"><a id="logo" href="../../index.html"><svg aria-hidden="true" class="cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M12 2 2 7v10l10 5 10-5V7L12 2M2 7l10 5 10-5M12 12v10M2 12l10 5 10-5"/></svg>Yute<span>Mods</span></a><div id="versions"><a href="https://yutene.net/">CraftNote ↗</a><button id="language">EN</button><button id="theme" aria-label="テーマ切替 / Toggle theme"><svg aria-hidden="true" class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1"/></svg><svg aria-hidden="true" class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11"/></svg></button></div></div></header>
 <main class="wrap"><div class="sub"><div class="eyebrow">YUTEPLUS</div><h1><span lang="ja">不具合報告・機能要望</span><span lang="en">Issue tracker</span></h1></div><nav class="links"><a  href="../../index.html"><span lang="ja">MOD一覧</span><span lang="en">All mods</span></a><a  href="../../yuteplus/index.html"><span lang="ja">紹介</span><span lang="en">Overview</span></a><a  href="../../yuteplus/download/index.html"><span lang="ja">ダウンロード</span><span lang="en">Download</span></a><a  href="../../yuteplus/changelog/index.html"><span lang="ja">更新履歴</span><span lang="en">Changelog</span></a><a href="../../yuteplus/license/index.html"><span lang="ja">利用規約</span><span lang="en">License</span></a><a class="active" aria-current="page" href="../../yuteplus/issues/index.html"><span lang="ja">不具合・要望</span><span lang="en">Issues</span></a></nav><section class="card guest">
 <h2><span lang="ja">アカウントなしで送る</span><span lang="en">Send without an account</span></h2>
-<p><span lang="ja">名前・メールアドレスは不要です。内容はCloudflareに保存され、管理者だけが確認できます。公開されません。個人情報やIPアドレスは書かないでください。</span><span lang="en">No name or email needed. Reports are stored on Cloudflare and visible only to the site administrator. Leave out personal information and IP addresses.</span></p>
+<p><span lang="ja">名前・メールアドレスは不要です。内容はCloudflareに保存され、管理者と確認コードを持つ人だけが確認できます。公開されません。個人情報やIPアドレスは書かないでください。</span><span lang="en">No name or email needed. Reports are stored on Cloudflare and visible only to the administrator and whoever has the private access code. Leave out personal information and IP addresses.</span></p>
+<div class="actions"><a class="btn" href="./status/"><span lang="ja">返信・対応状況を確認</span><span lang="en">Check replies and status</span></a></div>
 <form id="guest" method="post">
 <fieldset><legend><span lang="ja">種類</span><span lang="en">Type</span></legend>
 <label><input type="radio" name="kind" value="bug" checked> <span lang="ja">不具合報告</span><span lang="en">Bug report</span></label>
@@ -23,12 +24,29 @@
 <button id="retry" type="button" hidden><span lang="ja">再接続</span><span lang="en">Reconnect</span></button></div>
 <p id="feedback" role="status" aria-live="polite"><span lang="ja">フォームの利用にはJavaScriptが必要です。</span><span lang="en">This form requires JavaScript.</span></p>
 </form>
+<section id="receipt" hidden class="space" aria-live="polite">
+<h2><span lang="ja">送信完了</span><span lang="en">Report received</span></h2>
+<p><span lang="ja">問い合わせ番号と確認コードを保存してください。この情報がないと返信を確認できません。確認コードは他人に教えないでください。</span><span lang="en">Save the ticket number and private code to check replies. Do not share the code.</span></p>
+<label><span lang="ja">問い合わせ番号</span><span lang="en">Ticket number</span><input id="receiptTicket" readonly></label>
+<label><span lang="ja">秘密の確認コード</span><span lang="en">Private access code</span><input id="receiptCode" readonly></label>
+<div class="actions"><a class="btn primary" id="receiptLink" href="./status/"><span lang="ja">返信・対応状況を開く</span><span lang="en">Open ticket</span></a><button type="button" id="copyLink"><span lang="ja">専用URLをコピー</span><span lang="en">Copy private link</span></button><button type="button" id="newReport"><span lang="ja">新しい報告</span><span lang="en">New report</span></button></div>
+<p id="receiptMsg" role="status"></p>
+</section>
 </section>
 <script>
 (()=>{
  const api='https://yutemods-reports.takatokimura.workers.dev/yuteplus';
  const form=document.querySelector('#guest'),send=form.querySelector('#send'),retry=form.querySelector('#retry'),feedback=form.querySelector('#feedback');
- let token='',busy=false,widget;
+ let token='',busy=false,widget,completed=false;
+ const $=id=>document.getElementById(id),receipt=$('receipt');
+ function showReceipt(data){
+  if(!/^YP-(?:[A-F0-9]{4}-){3}[A-F0-9]{4}$/.test(data.ticket)||!(/^[a-f0-9]{32}$/.test(data.code)))return false;
+  $('receiptTicket').value=data.ticket;$('receiptCode').value=data.code;
+  const url=new URL('./status/',location.href);url.hash=new URLSearchParams({ticket:data.ticket,code:data.code}).toString();
+  $('receiptLink').href=url.href;receipt.hidden=false;form.hidden=true;completed=true;form.reset();return true;
+ }
+ $('copyLink').onclick=async()=>{try{await navigator.clipboard.writeText($('receiptLink').href);$('receiptMsg').textContent='コピーしました / Copied'}catch{$('receiptMsg').textContent='番号と確認コードを手動で保存してください / Save the number and code manually.'}};
+ $('newReport').onclick=()=>{if(!confirm('番号と確認コードは保存しましたか？ / Have you saved the number and code?'))return;completed=false;receipt.hidden=true;form.hidden=false;$('receiptCode').value='';$('receiptTicket').value='';$('receiptLink').href='./status/';$('receiptMsg').textContent='';delete feedback.dataset.result;connect()};
  function say(ja,en){
   feedback.replaceChildren();
   for(const [lang,text] of [['ja',ja],['en',en]]){
@@ -44,7 +62,7 @@
   say('送信準備中…','Preparing…');
   try{
    const res=await fetch(api,{signal:AbortSignal.timeout(9000)});
-   if(!res.ok)throw Error();
+   if(!res.ok)throw Error('HTTP '+res.status);
    const {key}=await res.json();
    if(!window.turnstile)await new Promise((ok,no)=>{
     const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
@@ -53,7 +71,7 @@
    if(widget!==undefined)turnstile.remove(widget);
    widget=turnstile.render('#challenge',{sitekey:key,action:'yuteplus',size:'flexible',retry:'never',
     callback:t=>{token=t;send.disabled=busy;retry.hidden=true;if(!feedback.dataset.result)say('送信できます。','Ready to send.')},
-    'error-callback':()=>{fail();return true},
+    'error-callback':()=>{fail();say('人間認証に失敗しました。再接続してください。','Human verification failed. Reconnect.');return true},
     'expired-callback':()=>{token='';send.disabled=true;turnstile.reset(widget)}
    })
   }catch{fail()}
@@ -69,12 +87,12 @@
   say('送信中…','Sending…');
   try{
    const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,subject,details,version,token}),signal:AbortSignal.timeout(22000)});
-   if(r.ok&&(await r.json()).ok){form.reset();say('送信しました。ご協力ありがとうございます！','Sent. Thank you!')}
+   if(r.ok){const result=await r.json();if(!result.ok)throw Error();if(!showReceipt(result)){form.reset();say('送信しましたが、確認コードは発行されませんでした。','Report sent, but no access code was issued.')}}
    else if(r.status===429)say('時間をおいて再送してください。','Please wait before trying again.');
    else throw Error()
   }catch{say('送信を確認できませんでした。入力内容は残っています。','Delivery could not be confirmed. Your draft is still here.')}
   finally{
-   inputs.forEach(i=>i.disabled=false);feedback.dataset.result='1';busy=false;token='';send.disabled=true;turnstile.reset(widget)
+   inputs.forEach(i=>i.disabled=false);feedback.dataset.result='1';busy=false;token='';send.disabled=true;if(!completed)try{turnstile.reset(widget)}catch{fail()}
   }
  };
  form.oninput=()=>{if(feedback.dataset.result){delete feedback.dataset.result;say('','')}};
